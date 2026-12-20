@@ -5,7 +5,7 @@ All notable changes to the **AgentScope** project will be documented in this fil
 ## [Unreleased] - 2026-12-20
 
 ### Miscellaneous
-- Build(deps-dev): bump msw from 3.0.7 to 3.0.8 in /packages/ui
+- Build(deps): update sqlalchemy requirement in /packages/server
 
 ## [agentscope-trace 0.1.0]
 
