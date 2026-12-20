@@ -5,7 +5,7 @@ All notable changes to the **AgentScope** project will be documented in this fil
 ## [Unreleased] - 2026-12-20
 
 ### Miscellaneous
-- Build(deps): bump recharts from 3.10.1 to 3.11.1 in /packages/ui
+- Build(deps-dev): bump msw from 3.0.7 to 3.0.8 in /packages/ui
 
 ## [agentscope-trace 0.1.0]
 
