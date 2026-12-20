@@ -2,16 +2,10 @@
 
 All notable changes to the **AgentScope** project will be documented in this file.
 
-## [Unreleased] - 2026-11-20
+## [Unreleased] - 2026-12-20
 
-### Fixed
-- **server**: Apply SQLite pragmas by the connecting engine's dialect
-
-### Tests
-- **server**: Guard that the suite fixtures match production get_db
-- **server**: Build the live-server test engine like production
-- **server**: Stop sharing db_session with export/import requests
-- **server**: Run the suite on a production-configured SQLite engine
+### Miscellaneous
+- Build(deps): update pydantic requirement in /packages/server
 
 ## [agentscope-trace 0.1.0]
 
