@@ -5,7 +5,12 @@ All notable changes to the **AgentScope** project will be documented in this fil
 ## [Unreleased] - 2026-12-20
 
 ### Miscellaneous
-- Build(deps): update pydantic requirement in /packages/server
+- Build(deps): update uvicorn requirement in /packages/server
+- Build(deps): bump stefanzweifel/git-auto-commit-action
+- Build(deps): bump actions/setup-node from 7.1.0 to 7.2.0
+- Build(deps): bump the codeql-action group with 4 updates
+- Build(deps-dev): update httpx requirement in /packages/server
+- Build(deps): bump ossf/scorecard-action from 2.5.0 to 2.6.0
 
 ## [agentscope-trace 0.1.0]
 
