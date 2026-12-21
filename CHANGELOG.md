@@ -2,10 +2,10 @@
 
 All notable changes to the **AgentScope** project will be documented in this file.
 
-## [Unreleased] - 2026-12-20
+## [Unreleased] - 2026-12-21
 
 ### Miscellaneous
-- Build(deps): update sqlalchemy requirement in /packages/server
+- Build(deps): update fastapi requirement in /packages/server
 
 ## [agentscope-trace 0.1.0]
 
