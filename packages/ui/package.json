@@ -34,7 +34,7 @@
     "@tailwindcss/postcss": "^4.3.5",
     "postcss": "^8.5.33",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.4.5",
+    "eslint-config-next": "^16.5.3",
     "@playwright/test": "^1.65.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
