@@ -5,7 +5,13 @@ All notable changes to the **AgentScope** project will be documented in this fil
 ## [Unreleased] - 2026-12-21
 
 ### Miscellaneous
+- Build(deps-dev): bump @types/node from 26.6.6 to 26.6.12 in /packages/ui
+- Build(deps): bump lucide-react from 1.74.0 to 1.94.0 in /packages/ui
+- Build(deps-dev): bump postcss from 8.5.33 to 8.5.35 in /packages/ui
 - Build(deps): update fastapi requirement in /packages/server
+- Build(deps-dev): bump eslint-config-next
+- Build(deps): bump the codeql-action group with 4 updates
+- Build(deps): bump python from 3.14-slim to 3.15-slim in /packages/server
 
 ## [agentscope-trace 0.1.0]
 
