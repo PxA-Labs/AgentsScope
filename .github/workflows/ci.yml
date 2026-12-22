@@ -154,8 +154,10 @@ jobs:
       fail-fast: false
       matrix:
         # Keep the lowest entry in sync with requires-python in packages/sdk/pyproject.toml.
-        # 3.14 is what the server Docker image (python:3.14-slim) runs.
-        python-version: ["3.11", "3.12", "3.13", "3.14"]
+        # The highest entry must match the server Docker image's base
+        # (packages/server/Dockerfile, currently python:3.15-slim); the
+        # test-server-docker job below tests the image itself.
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -175,6 +177,76 @@ jobs:
       - name: Run Server Tests
         run: |
           if [ -d packages/server/tests ]; then pytest packages/server/tests; else echo "No Server tests found yet."; fi
+
+  test-server-docker:
+    name: Test Server Docker Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      IMAGE: agentscope-server:ci
+      CONTAINER: agentscope-server-ci
+      VOLUME: agentscope-server-ci-data
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the server image
+        run: |
+          docker build --pull -t "$IMAGE" packages/server
+          docker run --rm "$IMAGE" python --version
+
+      # The suite runs with the image's interpreter and installed dependencies,
+      # against the checkout (same command and pytest config as the job above:
+      # some tests read files outside packages/server, which the image lacks).
+      - name: Run the server tests inside the image
+        run: |
+          docker run --rm --user root -v "$PWD:/repo" -w /repo \
+            -e PYTHONDONTWRITEBYTECODE=1 "$IMAGE" sh -euc '
+              pip install --no-cache-dir --root-user-action=ignore -q \
+                ./packages/sdk -r packages/server/requirements-dev.txt
+              pytest -p no:cacheprovider packages/server/tests
+            '
+
+      # Runs the image's own code as docker-compose.yml deploys it: default
+      # non-root user, SQLite on a volume under /app/data. A session created
+      # through the API must survive replacing the container.
+      - name: Smoke test the image as deployed
+        run: |
+          set -euo pipefail
+          start() {
+            docker run -d --name "$CONTAINER" -p 8765:8765 \
+              -v "$VOLUME:/app/data" \
+              -e DATABASE_URL=sqlite+aiosqlite:////app/data/agentscope.db \
+              "$IMAGE" >/dev/null
+            for _ in $(seq 1 30); do
+              if curl -fsS http://localhost:8765/health; then echo; return 0; fi
+              sleep 1
+            done
+            echo "server did not become healthy" >&2
+            return 1
+          }
+          start
+          test "$(docker exec "$CONTAINER" id -un)" = agentscope
+          curl -fsS -X POST http://localhost:8765/api/sessions \
+            -H 'Content-Type: application/json' \
+            -d '{"session_id": "ci-smoke", "name": "CI smoke test"}'
+          echo
+          docker rm -f "$CONTAINER" >/dev/null
+          start
+          curl -fsS http://localhost:8765/api/sessions/ci-smoke | grep -q '"ci-smoke"'
+          echo "session persisted across container replacement"
+
+      - name: Show server logs
+        if: failure()
+        run: docker logs "$CONTAINER" || true
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+          docker volume rm "$VOLUME" >/dev/null 2>&1 || true
 
   test-scripts:
     name: Test Automation Scripts
