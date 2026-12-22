@@ -154,8 +154,10 @@ jobs:
       fail-fast: false
       matrix:
         # Keep the lowest entry in sync with requires-python in packages/sdk/pyproject.toml.
-        # 3.14 is what the server Docker image (python:3.14-slim) runs.
-        python-version: ["3.11", "3.12", "3.13", "3.14"]
+        # The highest entry must match the server Docker image's base
+        # (packages/server/Dockerfile, currently python:3.15-slim); the
+        # test-server-docker job below tests the image itself.
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
