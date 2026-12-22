@@ -37,8 +37,8 @@ def _normalise_pricing(pricing: object) -> dict[str, dict[str, float]]:
     return normalised
 
 
-def _load_pricing_table() -> dict[str, dict[str, float]]:
-    configured_path = os.getenv("AGENTSCOPE_PRICING_FILE")
+def _candidate_paths(module_path: Path, configured_path: str | None) -> list[Path]:
+    """Pricing files to try, in order, for this module at ``module_path``."""
     candidate_paths = []
     if configured_path:
         candidate_paths.append(Path(configured_path))
@@ -46,8 +46,23 @@ def _load_pricing_table() -> dict[str, dict[str, float]]:
     # artifact for standalone server deployments. The repository-level file is
     # retained for editable monorepo development, with an embedded fallback for
     # minimal or damaged installations.
-    candidate_paths.append(Path(__file__).resolve().parent / "pricing.json")
-    candidate_paths.append(Path(__file__).resolve().parents[2] / "pricing.json")
+    candidate_paths.append(module_path.parent / "pricing.json")
+    # Only a checkout (packages/server/pricing.py) has a repository root two
+    # levels up. In the image the module is /app/pricing.py, whose parents are
+    # /app and /, and indexing parents[2] raised IndexError at import (#375).
+    if len(module_path.parents) > 2:
+        candidate_paths.append(module_path.parents[2] / "pricing.json")
+    return candidate_paths
+
+
+def _load_pricing_table(
+    module_path: Path | None = None,
+) -> dict[str, dict[str, float]]:
+    if module_path is None:
+        module_path = Path(__file__).resolve()
+    candidate_paths = _candidate_paths(
+        module_path, os.getenv("AGENTSCOPE_PRICING_FILE")
+    )
 
     for path in candidate_paths:
         try:
