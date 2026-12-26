@@ -12,6 +12,7 @@ jobs:
   label-pr-title:
     name: Auto Label PR by Conventional Title & Scope
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Add Conventional Commit & Scope Labels
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0

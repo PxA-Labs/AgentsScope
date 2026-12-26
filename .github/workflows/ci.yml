@@ -14,6 +14,7 @@ jobs:
   lint-python:
     name: Python Linting & Formatting
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -41,6 +42,7 @@ jobs:
   test-python-sdk:
     name: Test Python SDK (py${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     strategy:
@@ -69,6 +71,7 @@ jobs:
   test-crewai-integration:
     name: Test CrewAI Integration
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     env:
@@ -97,6 +100,7 @@ jobs:
   test-llamaindex-integration:
     name: Test LlamaIndex Integration
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -121,6 +125,7 @@ jobs:
   test-sdk-wheel:
     name: Test SDK wheel install
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -148,6 +153,7 @@ jobs:
   test-python-server:
     name: Test FastAPI Server (py${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     strategy:
@@ -179,6 +185,7 @@ jobs:
   test-scripts:
     name: Test Automation Scripts
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -202,6 +209,7 @@ jobs:
   check-ui:
     name: Check Next.js UI
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -237,6 +245,7 @@ jobs:
   test-ui:
     name: Test Next.js UI (unit)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     defaults:
@@ -267,6 +276,7 @@ jobs:
   e2e-ui:
     name: UI E2E Smoke Test (Playwright)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     defaults:
