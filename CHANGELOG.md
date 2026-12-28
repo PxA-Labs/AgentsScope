@@ -5,7 +5,8 @@ All notable changes to the **AgentScope** project will be documented in this fil
 ## [Unreleased] - 2026-12-28
 
 ### Miscellaneous
-- Build(deps): bump recharts from 3.11.1 to 3.11.3 in /packages/ui
+- Build(deps-dev): bump @testing-library/user-event in /packages/ui
+- Build(deps): bump lucide-react from 1.94.0 to 1.96.0 in /packages/ui
 
 ## [agentscope-trace 0.1.0]
 
