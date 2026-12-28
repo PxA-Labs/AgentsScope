@@ -5,8 +5,7 @@ All notable changes to the **AgentScope** project will be documented in this fil
 ## [Unreleased] - 2026-12-28
 
 ### Miscellaneous
-- Build(deps-dev): bump @testing-library/user-event in /packages/ui
-- Build(deps): bump lucide-react from 1.94.0 to 1.96.0 in /packages/ui
+- Build(deps-dev): bump @vitest/coverage-v8 in /packages/ui
 
 ## [agentscope-trace 0.1.0]
 
