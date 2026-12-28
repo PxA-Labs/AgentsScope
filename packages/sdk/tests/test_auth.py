@@ -433,17 +433,33 @@ def test_401_while_running_keeps_exponential_backoff(
     assert len(_warnings(caplog)) == 1
 
 
-def test_other_http_errors_still_retry_until_the_stop_deadline(monkeypatch):
+@pytest.mark.parametrize(
+    "in_flight",
+    [0.0, 0.2],
+    ids=["fast-request", "slow-request"],
+)
+def test_other_http_errors_still_retry_until_the_stop_deadline(monkeypatch, in_flight):
     """Only an auth rejection is permanent: a 503 is retried until stop()'s
-    deadline, as before."""
+    deadline, as before.
+
+    The fake records each POST before it answers, so stop() can land while
+    the first request is still in flight. The sender then backs off, never
+    past the deadline. With the default 1 s initial backoff, that one sleep
+    used up the whole 1 s stop window, leaving no retry (#371). A short
+    initial backoff leaves room to retry in both cases.
+    ``test_stop_wakes_a_reconnect_backoff`` covers stop() cutting a long
+    backoff short."""
     posts = []
 
     def unavailable(req, timeout=None):
         posts.append(1)
+        if in_flight:
+            time.sleep(in_flight)  # stop() lands while this POST is in flight
         raise urllib.error.HTTPError(req.full_url, 503, "busy", {}, io.BytesIO(b""))
 
     monkeypatch.setattr(urllib.request, "urlopen", unavailable)
     client = AgentScopeClient(api_key="k")
+    client._initial_backoff = 0.1
     client.emit({"event_id": "e1"})
     assert _wait_for(lambda: posts)
     elapsed = _timed_stop(client, 1.0)
