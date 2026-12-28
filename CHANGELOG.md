@@ -4,20 +4,8 @@ All notable changes to the **AgentScope** project will be documented in this fil
 
 ## [Unreleased] - 2026-12-28
 
-### Fixed
-- **ui**: Update vulnerable dependencies in the lockfile
-- **server**: Don't crash at import when there is no repository root
-
-### Tests
-- **ci**: Require job timeouts and a working hung-test cutoff
-- Dump stacks and fail when a test hangs for 2 minutes
-- **sdk**: Make the 503 stop-deadline retry test deterministic
-
-### CI/CD
-- Give every workflow job an explicit timeout
-
 ### Miscellaneous
-- Build(deps): update fastapi requirement in /packages/server
+- Build(deps): bump recharts from 3.11.1 to 3.11.3 in /packages/ui
 
 ## [agentscope-trace 0.1.0]
 
