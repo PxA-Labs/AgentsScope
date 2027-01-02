@@ -8,7 +8,7 @@ services:
     image: agentscope-server:latest
     container_name: agentscope-server
     ports:
-      - "8765:8765"
+      - "127.0.0.1:8765:8765"
     volumes:
       - sqlite_data:/app/data
     environment:
@@ -31,7 +31,7 @@ services:
     image: agentscope-ui:latest
     container_name: agentscope-ui
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:8765
       - NEXT_PUBLIC_WS_URL=ws://localhost:8765/ws

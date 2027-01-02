@@ -46,11 +46,9 @@ async def add_memory_async(
             if agent_name:
                 metadata["agent_name"] = agent_name
 
-            logger.info(
-                f"Extracting memory for session {session_id} from text: {text[:60]}..."
-            )
+            logger.debug("Extracting memory for session %s", session_id)
             res = c.add(text, user_id=session_id, metadata=metadata)
-            logger.info(f"Mem0 add response: {res}")
+            logger.debug("Mem0 add response status: %s", type(res).__name__)
         except Exception as e:
             logger.error(f"Failed to add memory to Mem0: {e}")
 

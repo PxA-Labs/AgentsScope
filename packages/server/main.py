@@ -86,8 +86,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
     # Lets the dashboard read the export filename chosen by the server.
     expose_headers=["Content-Disposition"],
 )
@@ -450,6 +450,9 @@ async def websocket_route(
         try:
             while True:
                 data = await websocket.receive_text()
+                if len(data) > 10 * 1024 * 1024:  # 10 MiB max message
+                    logging.warning("WebSocket message too large (%d bytes), dropping", len(data))
+                    continue
                 message = json.loads(data)
                 if message.get("type") in ("event", "events_batch"):
                     await handle_sdk_event(message)
