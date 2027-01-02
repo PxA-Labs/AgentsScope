@@ -1,4 +1,6 @@
+import time
 import uuid
+from collections import defaultdict
 from datetime import datetime, timezone
 from typing import Any, AsyncIterator, Dict, List, Literal
 
@@ -23,6 +25,17 @@ from schemas import (
 )
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+# Simple per-endpoint rate limit (no deps). Keyed by endpoint name.
+_rate_buckets: Dict[str, float] = defaultdict(float)
+_RATE_LIMIT_SECONDS = 2.0  # min seconds between destructive calls
+
+
+def _rate_check(endpoint: str):
+    now = time.monotonic()
+    if now - _rate_buckets[endpoint] < _RATE_LIMIT_SECONDS:
+        raise HTTPException(status_code=429, detail="Too many requests")
+    _rate_buckets[endpoint] = now
 from ws_manager import manager
 
 router = APIRouter(prefix="/sessions", tags=["sessions"])
@@ -199,6 +212,7 @@ async def update_session(
 @router.delete("/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_session(session_id: str, db: AsyncSession = Depends(get_db)):
     """Delete a session and all its associated events."""
+    _rate_check("delete_session")
     async with sqlite_write_lock(db):
         stmt = select(SessionModel).where(SessionModel.session_id == session_id)
         res = await db.execute(stmt)
@@ -420,6 +434,7 @@ async def import_session(
     payload: SessionImportPayload, db: AsyncSession = Depends(get_db)
 ):
     """Import a session and its associated events from a JSON export."""
+    _rate_check("import_session")
     async with sqlite_write_lock(db):
         imported_sess = payload.session
         session_id = imported_sess.session_id

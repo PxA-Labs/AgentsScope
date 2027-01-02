@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
 
 
 class SessionStatus(str, Enum):
@@ -62,10 +62,19 @@ class SessionExport(BaseModel):
     events: List[EventResponse]
 
 
+MAX_IMPORT_EVENTS = 10_000
+
+
 class SessionImportPayload(BaseModel):
     version: Optional[str] = "1.0"
     session: SessionResponse
     events: List[EventResponse]
+
+    @model_validator(mode="after")
+    def _cap_events(self):
+        if len(self.events) > MAX_IMPORT_EVENTS:
+            raise ValueError(f"import limited to {MAX_IMPORT_EVENTS} events")
+        return self
 
 
 class NodePosition(BaseModel):

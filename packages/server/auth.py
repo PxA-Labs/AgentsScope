@@ -160,6 +160,13 @@ def validate_auth_config() -> None:
             "API-key authentication is DISABLED and /api and /ws are open to "
             "anyone who can reach this server."
         )
+    else:
+        logger.warning(
+            "No AGENTSCOPE_API_KEY or AGENTSCOPE_API_KEYS configured. "
+            "API-key authentication is DISABLED — all endpoints are open. "
+            "Set AGENTSCOPE_API_KEY to secure this server. Generate one with: "
+            'python -c "import secrets; print(secrets.token_urlsafe(32))"'
+        )
 
 
 # Random per-process key for the comparison MAC below. The MAC is only used to
